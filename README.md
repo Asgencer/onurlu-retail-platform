@@ -29,12 +29,59 @@ I designed and shipped it while serving as the group's general manager, and I ru
 
 ## Appliances (Bosch stores)
 
-- **Sales:** orders with campaigns and approval codes. Payment channels: card POS with per-bank commission rates, in-store instalments with promissory-note printing, and consumer credit through a partner bank.
-- **Delivery & stock:** delivery and installation scheduling, multi-warehouse stock with transfers, counts and reservations.
-- **Purchasing:** a purchase planner for Bosch orders shows sellable stock, average monthly sales and months of cover before and after the order.
-- **Pricing:** a nightly job suggests prices for every product in stock; a manager approves them, nothing is applied automatically. A second job checks Bosch's own product pages twice a day and flags price differences.
-- **Online sales:** Trendyol and Hepsiburada orders are pulled in by scheduled jobs. An e-commerce screen finds which stock can be sold online at a profit after marketplace commission, shipping and fixed fees.
-- **Customers:** follow-up lists for customers who left without buying, price quotes, and a separate account for the consignment branch.
+The group's oldest and largest line: five authorised Bosch stores, two warehouses and a consignment branch. This was the first part of the business moved off spreadsheets and onto the platform.
+
+### Selling
+
+- **Orders and campaigns:**
+  - Bosch campaigns and bundle (set) offers are detected automatically from the basket.
+  - The manufacturer's share and the store's share of each bundle discount are split per line.
+  - If the basket changes after a set was applied, the set is checked again before the order is saved.
+- **Payments:**
+  - card POS with per-bank, per-instalment commission rates
+  - consumer credit through a partner bank
+  - in-store instalments: a plan split to the cent, a collection screen with overdue badges, and promissory notes printed three to an A4 page in the official layout
+- **Order flow:** an order moves from *payment in progress* to *paid* automatically when the balance closes. It only becomes *ready for delivery* once it has a Bosch campaign-registration number (or a recorded exemption) and a revenue date.
+- **Revenue ledger:** revenue is written only when a manager approves the sale. Withdrawing the approval or cancelling the order writes a reversal. An upgrade before delivery keeps the original revenue on its first day and writes only the difference on the day of the change.
+- **Day to day:**
+  - saved multi-product baskets that a consultant and a manager can open on the same screen
+  - follow-up lists for customers who left without buying
+  - a product lookup modelled on the Bosch dealer portal: stock by warehouse, reserved units and price per payment option
+
+![Bosch product lookup](screens/bosch-product-lookup.jpg)
+
+### Pricing
+
+- **Bosch price lists:** two files are imported together (the sales list and the monthly price-difference list), with a row-by-row preview before saving.
+- **Price-difference rules:** a difference applies by the month of sale, within the day window and per-customer quantity limit that each Bosch circular sets.
+- **Store prices:** two in-store price levels per product, each the higher of *cost × margin factor* and *list price × (1 − maximum discount)*.
+- **Price suggestions:** a nightly job proposes new prices for every product in stock. A manager approves or rejects them on a review screen; nothing changes automatically.
+- **Price watcher:** a second job reads Bosch's public product pages twice a day and lists the products whose price differs.
+- **Sale-time prices:** the list price, cost and rebates are frozen on each sale. Profit uses one formula everywhere: frozen cost − price-difference rebates − campaign support + payment commissions.
+
+### Stock, purchasing and delivery
+
+- **Purchase planner:** for each product it shows warehouse stock, confirmed and unconfirmed Bosch orders, sellable stock, reserved units and average monthly sales. From these it calculates months of cover before and after the new order, colour-coded so gaps stand out. Bosch's open-order report can be uploaded straight into it.
+- **Stock control:**
+  - a reservation engine ties units to orders, and the stock movement log records every change
+  - transfers between stores, warehouses and the showroom
+  - physical counts from an Excel template with a difference report
+  - a monthly phone-first stock check where differences need an explanation and a manager's approval
+- **Delivery:** a delivery picks a source warehouse per unit and locks the stock row, so the same unit can never leave twice. One delivery sheet is printed per order and can be reprinted. Daily dispatches can be reversed unit by unit, and a reversal can only happen once.
+
+![Bosch purchase planner](screens/bosch-purchase-planner.jpg)
+
+### Claims, online sales and control
+
+- **Bosch claims:**
+  - a monthly report of the price differences and campaign support Bosch owes the dealer, with the VAT breakdown and CSV export
+  - a campaign-registration report showing what still needs registering, which claims are close to Bosch's deadline, and what was paid, pending or lost
+  - Bosch's payment reports reconciled against the system's own expectation
+- **Online sales:**
+  - Trendyol and Hepsiburada orders are pulled in every five minutes, and admins get a notification for each new one
+  - an e-commerce screen finds which stock can be sold online at a profit after marketplace commission, shipping and fixed fees
+- **Paper receipts:** consultants write paper receipts from numbered 50-sheet books. The system finds skipped receipt numbers per book and sends finance a monthly summary.
+- **Bonuses:** a store's daily revenue crossing a colour-coded threshold earns a bonus for everyone working that day. Monthly targets and a staff report sit alongside.
 
 ## Furniture (İstikbal & Mondi)
 
@@ -49,10 +96,32 @@ I designed and shipped it while serving as the group's general manager, and I ru
 
 ## Housewares (Karaca)
 
-- **Sales:** a barcode sales screen replaced the monthly sales spreadsheet.
-- **Catalog:** supplier catalog imports of 5 MB+ price lists, read in the browser and sent in chunks. Missing columns never wipe existing values.
-- **Stock counting:** sessions with a barcode scanner or the phone camera. Several sessions can run in parallel, each tied to a warehouse.
-- **Day to day:** shelf labels, returns and exchanges, e-invoices, and staff targets with bonus calculation.
+Karaca is sold in two Karaca stores, a consignment branch and inside the Bosch stores. The module replaces the monthly sales spreadsheet the business used to run on.
+
+- **Sales screen:**
+  - works on a PC with a barcode scanner or on a phone as an installed app
+  - scanning the same barcode again increases the quantity
+  - items that are not in the catalog can be sold as free lines
+  - one person can enter a whole day's sales and pick the salesperson for each sale
+  - sales are reported by channel (each Karaca store, the consignment branch, the Bosch stores), so a Karaca sale made in a Bosch store is never lost; internal transfers to group companies are kept out of revenue totals
+- **Catalog:** about 57,000 products, searched on the server by name, item code or barcode.
+  - The supplier's catalog file is read in the browser and sent in chunks, so a 5 MB+ list never hits the upload limit.
+  - The header row is found automatically even when two supplier files put it on different rows or order the columns differently.
+  - A preview shows new products, price changes, unusual prices and conflicts before anything is saved. Missing columns never wipe existing values.
+- **Not-found barcodes:** barcodes that were scanned but not found are collected in one list, and a manager can add the product by hand.
+- **Stock:**
+  - stock per product and location, with corrections that require a note and leave a movement record
+  - stock can be loaded by pasting barcode and quantity, from Excel, or straight from the supplier's e-invoice XML, matched by item code and checked for duplicates
+- **Stock counting:** sessions per store or warehouse with a barcode scanner or the phone camera. Several sessions can run at the same time, shelf by shelf or in different warehouses.
+- **Shelf labels:** scan or search products, choose a style and size, and print on plain A4 from an exact preview. A one-off price change for a print never touches the catalog.
+- **Returns and exchanges:** refunds, exchanges and document numbers. The limits are checked again in the database under a lock, so a sale cannot be refunded twice.
+- **Month close:**
+  - a closed month cannot be edited, using the same lock logic as the furniture line
+  - a check finds payments or cheques still attached to cancelled sales
+  - reports by channel, salesperson, payment and commission, cheques and returns, with Excel export
+- **Franchise transfer:** the franchise moved between two group companies during the year. The old company's account was archived read-only, and sales continued in the new structure.
+
+![Karaca shelf labels](screens/karaca-labels.jpg)
 
 ## Construction
 
